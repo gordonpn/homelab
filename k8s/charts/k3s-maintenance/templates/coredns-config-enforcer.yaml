@@ -67,7 +67,7 @@ metadata:
   name: coredns-config-enforcer
   namespace: kube-system
 spec:
-  schedule: "0 * * * *"
+  schedule: "*/5 * * * *"
   startingDeadlineSeconds: 300
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 1
@@ -106,13 +106,16 @@ spec:
                   fi
 
                   CURRENT_REPLICAS="$(kubectl get deployment coredns -n kube-system -o jsonpath='{.spec.replicas}')"
-                  if [ "$CURRENT_REPLICAS" != "5" ]; then
-                    echo "CoreDNS replica count drift detected ($CURRENT_REPLICAS != 5), scaling to 5..."
-                    kubectl patch deployment coredns -n kube-system -p '{"spec":{"replicas":5}}' 2>/dev/null || true
+                  if [ "$CURRENT_REPLICAS" != "2" ]; then
+                    echo "CoreDNS replica count drift detected ($CURRENT_REPLICAS != 2), scaling to 2..."
+                    kubectl patch deployment coredns -n kube-system -p '{"spec":{"replicas":2}}' 2>/dev/null || true
                   fi
 
-                  echo "Enforcing ScheduleAnyway topology spread constraint on CoreDNS deployment..."
-                  kubectl patch deployment coredns -n kube-system --type json -p '[{"op": "replace", "path": "/spec/template/spec/topologySpreadConstraints/0/whenUnsatisfiable", "value": "ScheduleAnyway"}]' 2>/dev/null || true
+                  CURRENT_SPREAD="$(kubectl get deployment coredns -n kube-system -o jsonpath='{.spec.template.spec.topologySpreadConstraints[0].whenUnsatisfiable}')"
+                  if [ -n "$CURRENT_SPREAD" ] && [ "$CURRENT_SPREAD" != "ScheduleAnyway" ]; then
+                    echo "CoreDNS topology spread drift detected ($CURRENT_SPREAD != ScheduleAnyway), enforcing ScheduleAnyway..."
+                    kubectl patch deployment coredns -n kube-system --type json -p '[{"op": "replace", "path": "/spec/template/spec/topologySpreadConstraints/0/whenUnsatisfiable", "value": "ScheduleAnyway"}]' 2>/dev/null || true
+                  fi
 
                   if [ "$DRIFT" -eq 1 ]; then
                     echo "Configuration updated, restarting CoreDNS..."
