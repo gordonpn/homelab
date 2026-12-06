@@ -116,10 +116,17 @@ docs = [json.loads(line) for line in open(sys.argv[1]) if line.strip()]
 expected_location = sys.argv[2]
 rules = [d for d in docs if d["kind"] == "PrometheusRule"]
 assert len(rules) == 1
+alert_rules = {r["alert"]: r["expr"] for g in rules[0]["spec"]["groups"] for r in g["rules"] if "alert" in r}
 exprs = [r["expr"] for g in rules[0]["spec"]["groups"] for r in g["rules"]]
 annots = [str(v) for g in rules[0]["spec"]["groups"] for r in g["rules"] for v in r.get("annotations", {}).values()]
 expr_text = "\n".join(exprs)
 annot_text = "\n".join(annots)
+assert "HomeInternetIPv4OnlyDegradation" in alert_rules
+assert "HomeInternetIPv6OnlyDegradation" in alert_rules
+expected_router_guard = f'count(network:probe_failure_ratio:5m{{location="{expected_location}",target_name="asus-router"}} < 0.05) >= 1'
+assert expected_router_guard in alert_rules["HomeInternetIPv4OnlyDegradation"], (
+    f"HomeInternetIPv4OnlyDegradation missing asus-router guard for {expected_location!r}"
+)
 assert f'location="{expected_location}"' in expr_text, f"PrometheusRule must honor custom location {expected_location!r}"
 assert 'location="home-nuc"' not in expr_text, "PrometheusRule must not retain hard-coded home-nuc location"
 assert "{{ $labels.job }}" in annot_text, "Prometheus annotation templates must remain intact"
