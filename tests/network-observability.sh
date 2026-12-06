@@ -123,6 +123,11 @@ expr_text = "\n".join(exprs)
 annot_text = "\n".join(annots)
 assert "HomeInternetIPv4OnlyDegradation" in alert_rules
 assert "HomeInternetIPv6OnlyDegradation" in alert_rules
+assert "HomeCellularPoorSINR" in alert_rules
+expected_sinr_expr = f'avg_over_time(g4se_5g_sinr_db{{location="{expected_location}"}}[15m]) < -3'
+assert expected_sinr_expr in alert_rules["HomeCellularPoorSINR"], (
+    f"HomeCellularPoorSINR missing -3 dB threshold for {expected_location!r}"
+)
 expected_router_guard = f'count(network:probe_failure_ratio:5m{{location="{expected_location}",target_name="asus-router"}} < 0.05) >= 1'
 assert expected_router_guard in alert_rules["HomeInternetIPv4OnlyDegradation"], (
     f"HomeInternetIPv4OnlyDegradation missing asus-router guard for {expected_location!r}"
