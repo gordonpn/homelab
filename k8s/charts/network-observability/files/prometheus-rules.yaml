@@ -102,6 +102,8 @@ groups:
           count(network:probe_failure_ratio:5m{location="home-nuc",protocol="ipv4",target_class="core_external"} > 0.2) >= 2
           and
           count(network:probe_failure_ratio:5m{location="home-nuc",protocol="ipv6",target_class="core_external"} < 0.05) >= 2
+          and
+          count(network:probe_failure_ratio:5m{location="home-nuc",target_name="asus-router"} < 0.05) >= 1
         for: 5m
         labels:
           severity: warning
@@ -109,7 +111,7 @@ groups:
           job_name: network-icmp-ipv4-core
         annotations:
           summary: "IPv4 external connectivity degraded while IPv6 remains healthy"
-          description: "Core IPv4 targets exceed 20% probe failure rate over 5m while core IPv6 targets remain >95% successful."
+          description: "Core IPv4 targets exceed 20% probe failure rate over 5m while core IPv6 targets and the local ASUS router remain >95% successful."
 
       - alert: HomeInternetIPv6OnlyDegradation
         expr: |
