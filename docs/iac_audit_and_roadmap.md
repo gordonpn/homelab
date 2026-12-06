@@ -80,7 +80,7 @@ All user-facing Kubernetes workloads and scaling policies are managed declarativ
   * `redis`: Redis deployment, service, and persistent volume claim `redis-data` on `longhorn-master`.
   * `ntfy`: Ntfy push notification deployment, service, and persistent volume claim `ntfy-data` on `local-path`.
   *(Note: `lectures-notifier-et-10m` was subsequently migrated to `gordonpn/lectures-on-tap-scraper`.)*
-* [k8s/charts/k3s-maintenance](file:///k8s/charts/k3s-maintenance/templates/coredns-config-enforcer.yaml) enforces CoreDNS replica scaling (5 replicas) and topology spread constraints (`ScheduleAnyway`) continuously without ad-hoc manual scaling manifests.
+* [k8s/charts/k3s-maintenance](file:///k8s/charts/k3s-maintenance/templates/coredns-config-enforcer.yaml) enforces CoreDNS replica scaling (2 replicas) and topology spread constraints (`ScheduleAnyway`) continuously without ad-hoc manual scaling manifests.
 * Core infrastructure and workloads are deployed uniformly via `task charts:apply` and the automated GitOps workflow ([.github/workflows/gitops.yml](file:///.github/workflows/gitops.yml)).
 
 ### Deprecations & Cleanups
