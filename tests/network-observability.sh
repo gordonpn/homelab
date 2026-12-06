@@ -125,8 +125,9 @@ assert "HomeInternetIPv4OnlyDegradation" in alert_rules
 assert "HomeInternetIPv6OnlyDegradation" in alert_rules
 assert "HomeCellularPoorSINR" in alert_rules
 expected_sinr_expr = f'avg_over_time(g4se_5g_sinr_db{{location="{expected_location}"}}[15m]) < -3'
-assert expected_sinr_expr in alert_rules["HomeCellularPoorSINR"], (
-    f"HomeCellularPoorSINR missing -3 dB threshold for {expected_location!r}"
+actual_sinr_expr = alert_rules["HomeCellularPoorSINR"].strip()
+assert actual_sinr_expr == expected_sinr_expr, (
+    f"HomeCellularPoorSINR expression for {expected_location!r} must be exactly {expected_sinr_expr!r}, got {actual_sinr_expr!r}"
 )
 expected_router_guard = f'count(network:probe_failure_ratio:5m{{location="{expected_location}",target_name="asus-router"}} < 0.05) >= 1'
 assert expected_router_guard in alert_rules["HomeInternetIPv4OnlyDegradation"], (
