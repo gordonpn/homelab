@@ -78,7 +78,7 @@ spec:
       template:
         spec:
           serviceAccountName: coredns-patcher
-          restartPolicy: OnFailure
+          restartPolicy: Never
           nodeSelector:
             kubernetes.io/hostname: master
           containers:
