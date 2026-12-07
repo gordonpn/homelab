@@ -75,15 +75,15 @@ groups:
 
       - alert: HomeCellularPoorSINR
         expr: |
-          avg_over_time(g4se_5g_sinr_db{location="home-nuc"}[15m]) < 0
+          avg_over_time(g4se_5g_sinr_db{location="home-nuc"}[15m]) < -3
         for: 15m
         labels:
           severity: warning
           namespace: monitoring
           job_name: g4se-cellular
         annotations:
-          summary: "T-Mobile 5G SINR degraded below 0 dB for 15 minutes"
-          description: "15m average 5G SINR is {{ $value | printf \"%.1f\" }} dB (approximate degraded radio guideline < 0 dB)."
+          summary: "T-Mobile 5G SINR degraded below -3 dB for 15 minutes"
+          description: "15m average 5G SINR is {{ $value | printf \"%.1f\" }} dB (degraded radio threshold < -3 dB for current indoor placement)."
 
       - alert: HomeInternetMultiTargetOutage
         expr: |

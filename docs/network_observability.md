@@ -76,7 +76,7 @@ Alerts are split by failure domain and wired through existing Alertmanager Slack
 - `HomeLocalRouterUnreachable` (`critical`, 2m): `192.168.50.1` <50% success. Inhibits gateway, API, DNS, and external outage alerts.
 - `HomeGatewayUnreachable` (`critical`, 3m): `192.168.12.1` <50% success. Inhibits API and external alerts.
 - `HomeG4SEAPIScrapeFailing` (`warning`, 5m): `up{job="g4se-cellular"} == 0` or `absent(g4se_5g_sinr_db)`.
-- `HomeCellularPoorSINR` (`warning`, 15m): 15m avg SINR `< 0 dB` (sustained window absorbs transient cellular noise).
+- `HomeCellularPoorSINR` (`warning`, 15m): 15m avg SINR `< -3 dB` (tuned below the `-1.6 dB` normal peak-load floor observed at the current indoor placement to avoid zero-loss alert noise while catching severe radio degradation).
 - `HomeInternetMultiTargetOutage` (`critical`, 3m): `>= 3` `core_external` targets (`google-v4`, `quad9-v4`, `google-v6`, `cloudflare-v6`) <50% success. Intentionally excludes `cloudflare-v4` (`1.1.1.1`, labeled `diagnostic_external`) so known `1.1.1.1` packet loss cannot page as a general internet outage.
 - `HomeInternetIPv4OnlyDegradation` / `HomeInternetIPv6OnlyDegradation` (`warning`, 5m): `>= 2` core targets >20% probe failure in one family while `>= 2` core targets in the other family stay <5% failure; `HomeInternetIPv4OnlyDegradation` also requires `asus-router` (`192.168.50.1`) failure ratio `< 5%` so local LAN IPv4 faults do not misclassify as external IPv4 degradation.
 - `HomeExternalLatencyBaselineDegraded` (`warning`, 15m): avg 5m median RTT across `core_external` `> 120 ms`. Tune upward if normal evening tower congestion averages >120 ms after 7 days of baseline data.
